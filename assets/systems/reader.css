@@ -69,6 +69,7 @@ body:has(#systemDialog[open]) { overflow: hidden; }
 #systemBody .auction-grid { table-layout: fixed; text-align: center; margin-bottom: 16px; }
 #systemBody .auction-grid th { background: #e8e8da; font-weight: 500; }
 #systemBody .auction-grid td { font: bold 17px var(--mono); }
+#systemBody .auction-grid .inferred { font: italic 15px var(--mono); color: var(--muted); }
 #systemBody .auction-grid .turn { background: #f3d797; font: 600 14px var(--sans); }
 @media (max-width: 620px) {
   #systemDialog { width: 100%; height: 100dvh; border: none; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }

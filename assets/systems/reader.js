@@ -189,13 +189,18 @@ const showSystem = (() => {
     if (state.next) calls.push({ seat: state.next, bid: '待叫' });
     const rows = table.createTBody();
     let tr;
-    for (const { seat, bid } of calls) {
+    for (const { seat, bid, inferred } of calls) {
       if (!tr || seat === 'N') {
         tr = rows.insertRow();
         for (let i = 0; i < 4; i++) tr.insertCell();
       }
       const td = tr.cells[auction.seats.indexOf(seat)];
       td.textContent = bid;
+      if (inferred) {
+        td.className = 'inferred';
+        td.title = '依座位自動補入 Pass';
+        td.setAttribute('aria-label', '自動補入 Pass');
+      }
       if (bid === '待叫') td.className = 'turn';
       if (/[♥♦]/.test(bid)) td.className = 'red';
     }
@@ -219,7 +224,21 @@ const showSystem = (() => {
       el.addEventListener('change', update);
       return el;
     }
-    const seat = select('已翻開的手牌', hands.map((hand, i) => [i, hand.name + ' · 第' + '一二三四'[hand.position - 1] + '家']));
+    const seat = select('已翻開的手牌', hands.map(hand => [hand.seat, hand.name + ' · 第' + '一二三四'[hand.position - 1] + '家']));
+    const current = select('當前座位', [
+      ['', '接續下一家'],
+      ...[...auction.seats].map(code => [code, auction.names[code] + '家 ' + code]),
+    ]);
+    current.id = 'auctionSeat';
+    current.value = draft.current ?? (hands.length === 1 ? hands[0].seat : '');
+    if (hands.some(hand => hand.seat === current.value)) seat.value = current.value;
+    seat.addEventListener('change', () => {
+      draft.current = current.value = seat.value;
+    });
+    current.addEventListener('change', () => {
+      draft.current = current.value;
+      if (hands.some(hand => hand.seat === current.value)) seat.value = current.value;
+    });
     const scenario = select('模擬叫序', [
       ['custom','自訂叫序'],
       ['open','輪到我開叫'],
@@ -230,12 +249,12 @@ const showSystem = (() => {
       ['2♦-2NT','我開 2♦，同伴答 2NT · 再叫'],
     ]);
     scenario.value = !hands.length || draft.custom ? 'custom' : 'open';
-    controls.hidden = !hands.length;
+    scenario.parentElement.hidden = !hands.length;
     const editor = node('div', undefined, 'auction-editor');
     const input = node('input');
     input.type = 'text';
     input.id = 'auctionInput';
-    input.placeholder = '1CN,1NE,PS,PW';
+    input.placeholder = '2DN,2NS';
     input.autocomplete = 'off';
     input.spellcheck = false;
     input.maxLength = 5000;
@@ -250,7 +269,7 @@ const showSystem = (() => {
       input.dispatchEvent(new Event('input'));
       input.focus();
     });
-    const help = node('small', '叫品＋座位，以逗號分隔。1CN,1NE 代表北 1♣、東 1NT。S H D C 為花色，N 或 NT 為無王，P 派司、X 賭倍、XX 再賭倍。');
+    const help = node('small', '叫品＋座位，以逗號分隔。跳過的座位會自動補 Pass，直到當前座位。S H D C 為花色，N 或 NT 為無王，X 賭倍、XX 再賭。');
     help.id = 'auctionHelp';
     editor.append(label, input, clear, help);
     input.addEventListener('input', () => {
@@ -281,12 +300,13 @@ const showSystem = (() => {
       const custom = scenario.value === 'custom';
       draft.custom = custom && Boolean(input.value.trim());
       seat.parentElement.hidden = custom;
+      current.parentElement.hidden = !custom;
       result.replaceChildren();
       status.textContent = '';
       status.hidden = !custom;
       input.removeAttribute('aria-invalid');
       if (!custom) {
-        const hand = hands[seat.value];
+        const hand = hands.find(item => item.seat === seat.value);
         const assumptions = scenario.value === 'open'
           ? board + '。' + (hand.position === 1 ? '由你首叫。' : '假設前面各家都已派司。')
           : '模擬叫序。假設我和同伴都未曾派司，敵方全程派司。';
@@ -298,7 +318,7 @@ const showSystem = (() => {
 
       let state;
       try {
-        state = auction.parse(input.value, dealer);
+        state = auction.parse(input.value, dealer, current.value);
       } catch (error) {
         input.setAttribute('aria-invalid', 'true');
         status.textContent = error.message;
@@ -306,17 +326,19 @@ const showSystem = (() => {
       }
       const { calls, next, contract, doubled } = state;
       if (!calls.length) {
-        status.textContent = '可貼上 ["1CN","1NE"]。省略座位時從' + auction.names[dealer] + '家開始，依北、東、南、西輪轉。';
+        status.textContent = '例如輸入 2DN,2NS 並選北家，系統會補上東、西兩家的 Pass。';
         if (!hands.length) result.append(node('p', '可先練習輸入叫序。要看候選叫品，請回牌桌發牌並翻開該座位。'));
         return;
       }
       result.append(auctionGrid(state));
+      const count = calls.filter(call => call.inferred).length;
+      const filled = count ? ' · 自動補入 ' + count + ' 次 Pass' : '';
       if (!next) {
-        status.textContent = contract ? '叫牌結束 · 最後合約 ' + contract.bid + doubled : '四家派司 · 叫牌結束';
+        status.textContent = (contract ? '叫牌結束 · 最後合約 ' + contract.bid + doubled : '四家派司 · 叫牌結束') + filled;
         return;
       }
       const name = auction.names[next] + '家';
-      status.textContent = '輪到' + name + '（' + next + '）' +
+      status.textContent = '輪到' + name + '（' + next + '）' + filled +
         (dealer !== calls[0].seat ? ' · 此模擬由' + auction.names[calls[0].seat] + '家開始' : '');
       const context = auction.context(state);
       for (const note of context.notes) result.append(node('p', note, 'context'));

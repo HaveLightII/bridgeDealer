@@ -19,43 +19,56 @@ const auction = (() => {
     return text.split(/\s*,\s*|\s+/);
   }
 
-  function parse(input, dealer = 'N') {
+  function parse(input, dealer = 'N', current = '') {
     const calls = [];
     let next = dealer, contract, doubled = '', passes = 0, ended = false;
-    for (const raw of tokens(input)) {
-      const prefix = '第 ' + (calls.length + 1) + ' 叫';
+    function record(bid, inferred = false) {
+      const call = { seat: next, bid };
+      if (inferred) call.inferred = true;
+      calls.push(call);
+      passes = bid === 'Pass' ? passes + 1 : 0;
+      ended = passes === (contract ? 3 : 4);
+      next = seats[(seats.indexOf(next) + 1) % 4];
+    }
+    // A named seat fixes the gap. Never infer a double or continue past the end.
+    function fillPasses(target) {
+      while (target && !ended && next !== target) record('Pass', true);
+    }
+    for (const [i, raw] of tokens(input).entries()) {
+      const prefix = '第 ' + (i + 1) + ' 項';
       if (ended) throw new Error(prefix + '多餘，叫牌已結束。');
       const match = raw.trim().toUpperCase().match(/^([1-7](?:NT|[CDHSN♣♦♥♠])|PASS|P|XX|X)([NESW]?)$/);
-      if (!match) throw new Error(prefix + '格式不符。請用 1CN、1NE、PS、XW 或 XXN。');
+      if (!match) throw new Error(prefix + '格式不符。請用 1CN、1NE、X 或 XX，可在叫品後加座位。');
       const [, token, suffix] = match;
       if (!calls.length && suffix) next = suffix;
-      if (suffix && suffix !== next) throw new Error(prefix + '應輪到' + names[next] + '家，座位請填 ' + next + '。');
+      fillPasses(suffix);
+      if (ended) throw new Error(prefix + '之前補入 Pass 後，叫牌已結束。請檢查座位。');
       const seat = next;
-      const strain = 'CDHSN'.indexOf(token[1]);
-      const bid = token.startsWith('P') ? 'Pass' : strain >= 0 ? token[0] + strains[strain] : token;
-      const opponent = contract && seats.indexOf(seat) % 2 !== seats.indexOf(contract.seat) % 2;
-      if (bid === 'Pass') {
-        passes++;
-        ended = passes === (contract ? 3 : 4);
-      } else {
-        passes = 0;
-        if (bid === 'X') {
-          if (!opponent || doubled) throw new Error(prefix + '無法賭倍，只能對敵方尚未賭倍的合約叫 X。');
-          doubled = 'X';
-        } else if (bid === 'XX') {
-          if (opponent || doubled !== 'X') throw new Error(prefix + '無法再賭倍，己方合約被敵方賭倍後才能叫 XX。');
-          doubled = 'XX';
-        } else {
-          if (contract && bids.indexOf(bid) <= bids.indexOf(contract.bid)) {
-            throw new Error(prefix + '須高於 ' + contract.bid + '，同階由低到高為 ♣ ♦ ♥ ♠ NT。');
-          }
-          contract = { seat, bid };
-          doubled = '';
-        }
+      if (token.startsWith('P')) {
+        record('Pass');
+        continue;
       }
-      calls.push({ seat, bid });
-      next = seats[(seats.indexOf(seat) + 1) % 4];
+      const opponent = contract && seats.indexOf(seat) % 2 !== seats.indexOf(contract.seat) % 2;
+      if (token === 'X') {
+        if (!opponent || doubled) throw new Error(prefix + '無法賭倍，只能對敵方尚未賭倍的合約叫 X。');
+        doubled = 'X';
+        record(token);
+      } else if (token === 'XX') {
+        if (opponent || doubled !== 'X') throw new Error(prefix + '無法再賭，己方合約被敵方賭倍後才能叫 XX。');
+        doubled = 'XX';
+        record(token);
+      } else {
+        const strain = 'CDHSN'.indexOf(token[1]);
+        const bid = strain >= 0 ? token[0] + strains[strain] : token;
+        if (contract && bids.indexOf(bid) <= bids.indexOf(contract.bid)) {
+          throw new Error(prefix + '須高於 ' + contract.bid + '，同階由低到高為 ♣ ♦ ♥ ♠ NT。');
+        }
+        contract = { seat, bid };
+        doubled = '';
+        record(bid);
+      }
     }
+    if (calls.length) fillPasses(current);
     return { calls, next: ended ? null : next, contract, doubled };
   }
 
