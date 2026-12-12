@@ -27,7 +27,7 @@ const showSystem = (() => {
     答叫與再叫: { 19:'二蓋一 2/1', 30:'Stayman 史蒂曼', 31:'Transfer', 36:'Gerber', 61:'Stayman 史蒂曼', 62:'Transfer' },
   };
   const reviews = Object.values(systemSheets.確認表);
-  let hands = [], isThree, board;
+  let hands = [], isThree, board, dealer, draft;
   function node(tag, text, css) {
     const el = document.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -180,11 +180,32 @@ const showSystem = (() => {
     body.append(card, node('h3', '2020 制度完整版 · 62 頁'), guide);
   }
 
+  function auctionGrid(state) {
+    const table = node('table', undefined, 'auction-grid');
+    table.setAttribute('aria-label', '完整叫序');
+    const head = table.createTHead().insertRow();
+    for (const code of auction.seats) head.append(node('th', auction.names[code] + ' ' + code));
+    const calls = [...state.calls];
+    if (state.next) calls.push({ seat: state.next, bid: '待叫' });
+    const rows = table.createTBody();
+    let tr;
+    for (const { seat, bid } of calls) {
+      if (!tr || seat === 'N') {
+        tr = rows.insertRow();
+        for (let i = 0; i < 4; i++) tr.insertCell();
+      }
+      const td = tr.cells[auction.seats.indexOf(seat)];
+      td.textContent = bid;
+      if (bid === '待叫') td.className = 'turn';
+      if (/[♥♦]/.test(bid)) td.className = 'red';
+    }
+    return table;
+  }
+
   function practice() {
-    if (!hands.length) {
-      body.append(node('h3', isThree ? '三人模式可查閱制度' : '先翻開一手牌'),
-        node('p', isThree ? '試算採四人叫牌順序。請回牌桌，切換到四人模式並重新發牌。' :
-          '回牌桌發牌，翻開想練習的座位後再來試算。只會使用該座位翻開的 13 張牌。'));
+    if (isThree) {
+      body.append(node('h3', '三人模式可查閱制度'),
+        node('p', '試算採四人叫牌順序。請回牌桌，切換到四人模式並重新發牌。'));
       return;
     }
     const controls = node('div', undefined, 'options');
@@ -200,6 +221,7 @@ const showSystem = (() => {
     }
     const seat = select('已翻開的手牌', hands.map((hand, i) => [i, hand.name + ' · 第' + '一二三四'[hand.position - 1] + '家']));
     const scenario = select('模擬叫序', [
+      ['custom','自訂叫序'],
       ['open','輪到我開叫'],
       ['1♣','同伴開 1♣ · 高花、低花加叫與 NT'], ['1♦','同伴開 1♦ · 高花、低花加叫與 NT'],
       ['1♥','同伴開 1♥ · 支持、新花與 NT'], ['1♠','同伴開 1♠ · 支持、新花與 NT'],
@@ -207,24 +229,105 @@ const showSystem = (() => {
       ['2♣','同伴開 2♣ · 等待、均型與長高花'],
       ['2♦-2NT','我開 2♦，同伴答 2NT · 再叫'],
     ]);
-    function update() {
-      const hand = hands[seat.value];
+    scenario.value = !hands.length || draft.custom ? 'custom' : 'open';
+    controls.hidden = !hands.length;
+    const editor = node('div', undefined, 'auction-editor');
+    const input = node('input');
+    input.type = 'text';
+    input.id = 'auctionInput';
+    input.placeholder = '1CN,1NE,PS,PW';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.maxLength = 5000;
+    input.value = draft.text || '';
+    input.setAttribute('aria-describedby', 'auctionHelp');
+    const label = node('label', '輸入叫序');
+    label.htmlFor = input.id;
+    const clear = node('button', '清空');
+    clear.type = 'button';
+    clear.addEventListener('click', () => {
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    });
+    const help = node('small', '叫品＋座位，以逗號分隔。1CN,1NE 代表北 1♣、東 1NT。S H D C 為花色，N 或 NT 為無王，P 派司、X 賭倍、XX 再賭倍。');
+    help.id = 'auctionHelp';
+    editor.append(label, input, clear, help);
+    input.addEventListener('input', () => {
+      draft.text = input.value;
+      scenario.value = 'custom';
+      update();
+    });
+    const status = node('p', undefined, 'auction-status');
+    status.setAttribute('role', 'status');
+
+    function showHand(hand, mode, assumptions) {
       const holding = node('div', undefined, 'holding');
       hand.groups.forEach((suit, i) => holding.append(node('span', suits[i] + ' ' + (suit.join(' ') || '—'),
         i === 1 || i === 2 ? 'red' : '')));
-      const assumptions = scenario.value === 'open'
-        ? board + '。' + (hand.position === 1 ? '由你首叫。' : '假設前面各家都已派司。')
-        : '模擬叫序。假設我和同伴都未曾派司，敵方全程派司。';
-      const { calls, notes, comparisons } = candidateCalls(hand, scenario.value);
-      result.replaceChildren(holding, node('p', hand.hcp + ' HCP　·　' + hand.groups.map(row => row.length).join('–') +
-        '　·　' + assumptions, 'context'), node('h3', '候選叫品'));
+      result.append(holding, node('p', hand.name + ' · ' + hand.hcp + ' HCP　·　' +
+        hand.groups.map(row => row.length).join('–') + (assumptions ? '　·　' + assumptions : ''), 'context'));
+      if (!mode) return;
+      const { calls, notes, comparisons } = candidateCalls(hand, mode);
+      result.append(node('h3', '候選叫品'));
       for (const note of notes) result.append(node('p', note, 'context'));
       for (const call of calls) result.append(line(call.bid, call.source, call.reason, true));
       if (!calls.length) result.append(node('p', '這手牌未符合目前試算的條件。請查閱完整約定，仍可能有其他叫品。'));
-      result.append(node('p', '僅比對部分約定，未納入敵方競叫。多個叫品並列，請依牌質與搭檔約定選擇。', 'context'));
+      result.append(node('p', '僅比對部分約定。多個叫品並列，請依牌質與搭檔約定選擇。', 'context'));
       for (const id of comparisons) result.append(comparison(id));
     }
-    body.append(controls, result);
+
+    function update() {
+      const custom = scenario.value === 'custom';
+      draft.custom = custom && Boolean(input.value.trim());
+      seat.parentElement.hidden = custom;
+      result.replaceChildren();
+      status.textContent = '';
+      status.hidden = !custom;
+      input.removeAttribute('aria-invalid');
+      if (!custom) {
+        const hand = hands[seat.value];
+        const assumptions = scenario.value === 'open'
+          ? board + '。' + (hand.position === 1 ? '由你首叫。' : '假設前面各家都已派司。')
+          : '模擬叫序。假設我和同伴都未曾派司，敵方全程派司。';
+        if (input.value) status.hidden = false;
+        if (input.value) status.textContent = '使用預設情境。切回「自訂叫序」即可繼續使用輸入內容。';
+        showHand(hand, scenario.value, assumptions);
+        return;
+      }
+
+      let state;
+      try {
+        state = auction.parse(input.value, dealer);
+      } catch (error) {
+        input.setAttribute('aria-invalid', 'true');
+        status.textContent = error.message;
+        return;
+      }
+      const { calls, next, contract, doubled } = state;
+      if (!calls.length) {
+        status.textContent = '可貼上 ["1CN","1NE"]。省略座位時從' + auction.names[dealer] + '家開始，依北、東、南、西輪轉。';
+        if (!hands.length) result.append(node('p', '可先練習輸入叫序。要看候選叫品，請回牌桌發牌並翻開該座位。'));
+        return;
+      }
+      result.append(auctionGrid(state));
+      if (!next) {
+        status.textContent = contract ? '叫牌結束 · 最後合約 ' + contract.bid + doubled : '四家派司 · 叫牌結束';
+        return;
+      }
+      const name = auction.names[next] + '家';
+      status.textContent = '輪到' + name + '（' + next + '）' +
+        (dealer !== calls[0].seat ? ' · 此模擬由' + auction.names[calls[0].seat] + '家開始' : '');
+      const context = auction.context(state);
+      for (const note of context.notes) result.append(node('p', note, 'context'));
+      const hand = hands.find(item => item.seat === next);
+      if (hand) {
+        showHand({ ...hand, position: context.position || hand.position }, context.scenario);
+      } else if (context.scenario) {
+        result.append(node('p', name + '手牌未顯示。試算只會使用已翻開的該家手牌。'));
+      }
+    }
+    body.append(controls, editor, status, result);
     update();
   }
 
@@ -268,7 +371,9 @@ const showSystem = (() => {
     if (event.clientX < box.left || event.clientX > box.right ||
         event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   });
-  return (visible, three, summary) => {
+  return (visible, three, summary, firstSeat = 'N', auctionDraft) => {
+    dealer = firstSeat;
+    draft = auctionDraft;
     hands = visible.sort((a, b) => a.position - b.position);
     isThree = three;
     board = summary;

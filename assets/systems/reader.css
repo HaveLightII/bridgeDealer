@@ -13,7 +13,6 @@ body:has(#systemDialog[open]) { overflow: hidden; }
 }
 #systemDialog header { justify-content: space-between; padding-block: 15px 7px; }
 #systemDialog h2 { margin: 0; font: bold clamp(19px, 3.4vw, 27px)/1.25 var(--serif); }
-#systemDialog h2 span { font-family: Georgia, serif; font-weight: normal; }
 #systemDialog :is(button, input, select) {
   min-height: 40px; min-width: 0; color: inherit; font: inherit; padding: 5px 12px;
   border: 1px solid var(--rule); background: transparent; border-radius: 4px;
@@ -59,6 +58,18 @@ body:has(#systemDialog[open]) { overflow: hidden; }
 #systemBody .options { margin: 17px 0; }
 #systemBody .options label { display: grid; gap: 4px; font-size: 14px; max-width: 100%; }
 #systemBody .holding { background: #fcf6e6; border-block: 1px solid #d5c9a7; padding: 12px; font: bold 19px/1.4 var(--mono); }
+#systemBody .auction-editor {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: 4px 10px; margin: 15px 0; font-size: 14px;
+}
+#systemBody .auction-editor small { grid-column: 1 / -1; }
+#systemBody .auction-editor input { width: 100%; font-family: var(--mono); }
+#systemBody .auction-status { font-weight: 650; color: #1c493d; }
+#systemBody:has(#auctionInput[aria-invalid]) .auction-status { color: #9d362f; }
+#systemBody .auction-grid { table-layout: fixed; text-align: center; margin-bottom: 16px; }
+#systemBody .auction-grid th { background: #e8e8da; font-weight: 500; }
+#systemBody .auction-grid td { font: bold 17px var(--mono); }
+#systemBody .auction-grid .turn { background: #f3d797; font: 600 14px var(--sans); }
 @media (max-width: 620px) {
   #systemDialog { width: 100%; height: 100dvh; border: none; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
   #systemDialog nav { justify-content: space-between; gap: 0; font-size: 14px; }
@@ -72,6 +83,13 @@ body:has(#systemDialog[open]) { overflow: hidden; }
   #systemBody .review dl { grid-template-columns: 1fr; gap: 2px; }
   #systemBody .review dd + dt { margin-top: 5px; }
   #systemBody table { font-size: 13px; }
+  #systemBody .auction-editor { grid-template-columns: minmax(0, 1fr) auto; }
+  #systemBody .auction-editor label { grid-column: 1 / -1; }
+  #systemBody .auction-grid :is(th,td) { padding: 6px 2px; }
+}
+@media (max-width: 370px) {
+  #systemDialog h2 { font-size: 17px; }
+  #systemDialog header button { white-space: nowrap; }
 }
 @media (max-height: 460px) {
   #systemDialog { height: 100dvh; }

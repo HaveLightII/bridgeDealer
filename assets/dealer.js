@@ -30,6 +30,7 @@
   }
   let theme = themes.includes(prefs.theme) ? prefs.theme : 'felt';
   let deal = null;
+  let auctionDraft = {};
   const revealed = new Set();
 
   function element(tag, className, content) {
@@ -209,12 +210,13 @@
   byId('systemBtn').addEventListener('click', () => {
     const three = deal?.variant === '3p';
     const visible = three ? [] : seats.filter(seat => revealed.has(seat)).map(seat => ({
+      seat,
       name: seatName(seat),
       position: (seats.indexOf(seat) - seats.indexOf(deal.dealer) + 4) % 4 + 1,
       groups: groupBySuit(deal.hands[seat]),
       hcp: calcHCP(deal.hands[seat]),
     }));
-    showSystem(visible, three, boardSummary());
+    showSystem(visible, three, boardSummary(), deal?.dealer, auctionDraft);
   });
 
   byId('settingsBtn').addEventListener('click', () => setSettingsOpen(settings.hidden));
@@ -373,6 +375,7 @@
   byId('dealBtn').addEventListener('click', () => {
     if (deal?.seat) return;
     deal = newDeal();
+    auctionDraft = {};
     revealed.clear();
     setSettingsOpen(false);
     byId('statusMsg').textContent = '';
