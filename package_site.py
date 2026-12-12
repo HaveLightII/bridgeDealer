@@ -25,10 +25,11 @@ def main():
     args = parser.parse_args()
     os.chdir(Path(__file__).resolve().parent)
     boards = ["staticDealer.py", *sorted(p.as_posix() for p in Path("boards").rglob("*.html"))]
+    assets = sorted(p.as_posix() for p in Path("assets").rglob("*") if p.is_file())
     packages = {
         "boards.zip": boards,
         "boards.tar.gz": boards,
-        "bridgeDealer.tar.gz": ["index.html", *boards, "boards.zip"],
+        "bridgeDealer.tar.gz": ["index.html", *assets, *boards, "boards.zip"],
     }
     with TemporaryDirectory(dir=".") as tmp:
         for name, files in packages.items():

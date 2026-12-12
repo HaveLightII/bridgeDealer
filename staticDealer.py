@@ -19,7 +19,7 @@ staticDealer.py
 輸出結構：
     boards/index.html                總索引
     boards/random/board-0001.html    純隨機 4 人局
-    boards/duplicate/board-01.html   複式橋牌 16 局（固定莊家／有利方）
+    boards/duplicate/board-01.html   複式橋牌 16 局（固定發牌人／身價）
     boards/three-player/board-0001.html   3 人局（北家固定夢家）
 """
 
@@ -117,6 +117,7 @@ def render_board_page(board_id, hands, dealer=None, vul=None, board_no=None,
     parts = [
         "<!DOCTYPE html>",
         '<html lang="zh-Hant-TW"><head><meta charset="UTF-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>Board {board_id}</title>",
         f"<style>{PAGE_CSS}</style></head><body>",
         f"<p><a href=\"{back_href}\">← 回列表</a></p>",
@@ -137,9 +138,9 @@ def render_board_page(board_id, hands, dealer=None, vul=None, board_no=None,
         parts.append(f'<p class="meta">首叫（查看夢家 HCP 最高）：{SEAT_LABEL[best_seat]}（{best_seat}）</p>')
     else:
         if dealer:
-            parts.append(f'<p class="meta">莊家：{SEAT_LABEL[dealer]}（{dealer}）</p>')
+            parts.append(f'<p class="meta">發牌人：{SEAT_LABEL[dealer]}（{dealer}）</p>')
         if vul:
-            parts.append(f'<p class="meta">有利方：{VUL_LABEL[vul]}</p>')
+            parts.append(f'<p class="meta">身價：{VUL_LABEL[vul]}</p>')
 
     for seat_key in ["N", "E", "S", "W"]:
         is_dummy = is_three_player and seat_key == "N"
@@ -153,6 +154,7 @@ def render_index(title, entries, back_href=None, note=""):
     parts = [
         "<!DOCTYPE html>",
         '<html lang="zh-Hant-TW"><head><meta charset="UTF-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>{html.escape(title)}</title>",
         f"<style>{PAGE_CSS}</style></head><body>",
     ]
@@ -216,14 +218,14 @@ def main():
             page = render_board_page(board_id, hands, dealer=dealer, vul=vul,
                                       board_no=board_no, back_href="index.html")
             write(os.path.join(args.out, "duplicate", f"board-{board_id}.html"), page)
-            dup_entries.append((f"Board {board_no}（莊家 {SEAT_LABEL[dealer]}／{VUL_LABEL[vul]}）",
+            dup_entries.append((f"Board {board_no}（發牌人 {SEAT_LABEL[dealer]}／{VUL_LABEL[vul]}）",
                                  f"board-{board_id}.html"))
         write(
             os.path.join(args.out, "duplicate", "index.html"),
             render_index("複式橋牌 16 局", dup_entries, back_href="../index.html",
-                          note="莊家與有利方依標準 16 局循環表固定，牌型仍為隨機發牌。"),
+                          note="發牌人與身價依標準 16 局循環表固定，牌型仍為隨機發牌。"),
         )
-        sections.append(("複式橋牌 16 局", "duplicate/index.html", "16 份（固定莊家／有利方）"))
+        sections.append(("複式橋牌 16 局", "duplicate/index.html", "16 份（固定發牌人／身價）"))
 
     # ---- 3 人橋牌 ----
     if args.with_three_player:
@@ -248,8 +250,7 @@ def main():
         render_index(
             "橋牌牌局（純文字瀏覽器版）",
             [(f"{label} — {count}", href) for label, href, count in sections],
-            note="此區為預先產生的靜態頁面，供 w3m 等不支援 JavaScript 的瀏覽器使用；"
-                 "若你的瀏覽器支援 JavaScript，建議改用上一層的互動版 index.html。",
+            note="選擇牌庫，再點一副牌即可查看四家手牌。支援離線閱讀與純文字瀏覽器。",
         ),
     )
 
