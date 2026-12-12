@@ -1,0 +1,81 @@
+body:has(#systemDialog[open]) { overflow: hidden; }
+#systemDialog {
+  --pad: clamp(16px, 3vw, 32px);
+  background: var(--paper); color: var(--ink);
+  width: min(880px, 94vw); height: min(800px, 92dvh); max-width: none; max-height: none;
+  padding: 0; border: 1px solid var(--muted); border-radius: 6px;
+  font-size: 15px; line-height: 1.65; overflow: hidden;
+}
+#systemDialog::backdrop { background: rgb(10 24 20 / 65%); }
+#systemDialog[open] { display: flex; flex-direction: column; }
+#systemDialog header, #systemDialog nav, #searchBar {
+  display: flex; align-items: center; gap: 12px; padding: 0 var(--pad);
+}
+#systemDialog header { justify-content: space-between; padding-block: 15px 7px; }
+#systemDialog h2 { margin: 0; font: bold clamp(19px, 3.4vw, 27px)/1.25 var(--serif); }
+#systemDialog h2 span { font-family: Georgia, serif; font-weight: normal; }
+#systemDialog :is(button, input, select) {
+  min-height: 40px; min-width: 0; color: inherit; font: inherit; padding: 5px 12px;
+  border: 1px solid var(--rule); background: transparent; border-radius: 4px;
+}
+#systemDialog :is(input, select) { font-size: 16px; background: #fffdf6; }
+#systemDialog :is(button:hover, select:hover) { border-color: var(--ink); }
+#systemDialog select { cursor: pointer; }
+#systemDialog nav { border-bottom: 1px solid var(--rule); gap: clamp(10px, 4vw, 30px); }
+#systemDialog nav button {
+  border: 0; border-bottom: 3px solid transparent; padding: 7px 0; border-radius: 0;
+  color: var(--muted); white-space: nowrap;
+}
+#systemDialog nav button[aria-pressed=true] { color: var(--ink); border-color: #205646; font-weight: 700; }
+#searchBar { padding-block: 12px; border-bottom: 1px solid var(--rule); }
+#systemSearch { flex: 1; }
+#systemBody { overflow: auto; overscroll-behavior: contain; padding: 0 var(--pad) 26px; overflow-wrap: anywhere; }
+#systemBody:focus-visible { outline-offset: -3px; }
+#systemBody h3 { font: bold 19px/1.4 var(--serif); margin: 21px 0 9px; }
+#systemBody p { margin: 12px 0; }
+#systemBody .context { color: var(--muted); font-size: 14px; }
+#systemBody .rule {
+  display: grid; grid-template-columns: minmax(110px, 25%) minmax(0, 1fr); gap: 6px 20px;
+  border-top: 1px solid var(--rule); padding: 13px 0;
+}
+#systemBody .rule > strong { font-size: 17px; }
+#systemBody .bid { font-family: Georgia, var(--serif); font-size: 22px; }
+#systemBody small { display: block; font: normal 13px/1.55 var(--sans); color: var(--muted); margin-top: 3px; }
+#systemBody .meaning { white-space: pre-line; }
+#systemBody .review { background: #fffcf2; border-left: 3px solid #b68e44; padding: 12px 16px; margin: 0 0 14px; }
+#systemBody .review h3 { font: bold 16px/1.4 var(--sans); margin: 0; }
+#systemBody .review dl { margin: 9px 0 0; display: grid; grid-template-columns: 6.5em 1fr; gap: 7px 12px; font-size: 14px; }
+#systemBody dt { color: var(--muted); }
+#systemBody dt:first-child, #systemBody dd:first-of-type { font-weight: 650; color: #1c493d; }
+#systemBody dd { margin: 0; }
+#systemBody table { width: 100%; border-collapse: collapse; text-align: left; }
+#systemBody :is(th,td) { padding: 9px 5px; border-bottom: 1px solid var(--rule); }
+#systemBody a { color: #1d5949; }
+#systemBody .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px),1fr)); gap: 0 24px; }
+#systemBody .chapters a { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+#systemBody .chapters a:hover { text-decoration: underline; }
+#systemBody .chapters span { width: 3.2em; font-family: var(--mono); color: var(--muted); }
+#systemBody .options, #systemBody .holding { display: flex; gap: 10px 20px; flex-wrap: wrap; align-items: center; }
+#systemBody .options { margin: 17px 0; }
+#systemBody .options label { display: grid; gap: 4px; font-size: 14px; max-width: 100%; }
+#systemBody .holding { background: #fcf6e6; border-block: 1px solid #d5c9a7; padding: 12px; font: bold 19px/1.4 var(--mono); }
+@media (max-width: 620px) {
+  #systemDialog { width: 100%; height: 100dvh; border: none; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); }
+  #systemDialog nav { justify-content: space-between; gap: 0; font-size: 14px; }
+  #systemDialog :is(button, input, select) { padding-inline: 7px; }
+  #systemDialog header { padding-top: 9px; gap: 5px; }
+  #searchBar { gap: 6px; padding-block: 8px; }
+  #systemTopic { max-width: 42%; }
+  #systemBody .rule { grid-template-columns: 1fr; gap: 2px; }
+  #systemBody .rule > strong small { display: inline; margin-left: 8px; }
+  #systemBody .review { padding: 12px; }
+  #systemBody .review dl { grid-template-columns: 1fr; gap: 2px; }
+  #systemBody .review dd + dt { margin-top: 5px; }
+  #systemBody table { font-size: 13px; }
+}
+@media (max-height: 460px) {
+  #systemDialog { height: 100dvh; }
+  #systemDialog header { padding-block: 4px; }
+  #systemDialog h2 { font-size: 18px; }
+  #searchBar { padding-block: 6px; }
+}

@@ -200,10 +200,21 @@
     setFullscreen(true);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && document.body.classList.contains('table-fullscreen')) {
+    if (event.key === 'Escape' && !byId('systemDialog').open && document.body.classList.contains('table-fullscreen')) {
       exitTableFullscreen();
       fullscreenBtn.focus({ preventScroll: true });
     }
+  });
+
+  byId('systemBtn').addEventListener('click', () => {
+    const three = deal?.variant === '3p';
+    const visible = three ? [] : seats.filter(seat => revealed.has(seat)).map(seat => ({
+      name: seatName(seat),
+      position: (seats.indexOf(seat) - seats.indexOf(deal.dealer) + 4) % 4 + 1,
+      groups: groupBySuit(deal.hands[seat]),
+      hcp: calcHCP(deal.hands[seat]),
+    }));
+    showSystem(visible, three, boardSummary());
   });
 
   byId('settingsBtn').addEventListener('click', () => setSettingsOpen(settings.hidden));

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>叫牌練習 · HSNUBC 37th</title>
   <link rel="stylesheet" href="assets/table.css">
+  <link rel="stylesheet" href="assets/systems/reader.css">
+  <script defer src="assets/systems/data.js"></script>
+  <script defer src="assets/systems/calls.js"></script>
+  <script defer src="assets/systems/reader.js"></script>
   <script defer src="assets/dealer.js"></script>
   <script defer src="assets/vendor/html2canvas.min.js"></script>
 </head>
@@ -19,6 +23,7 @@
       <div id="practice" hidden>
         <div class="toolbar">
           <span id="modeSummary"></span>
+          <button type="button" id="systemBtn" aria-haspopup="dialog" aria-controls="systemDialog">制度</button>
           <button type="button" id="fullscreenBtn" aria-controls="practice">全螢幕</button>
           <button type="button" id="settingsBtn" aria-controls="settingsPanel" aria-expanded="false">設定</button>
           <button type="button" class="primary" id="dealBtn">發牌</button>
@@ -69,6 +74,23 @@
           <section id="shareLinks" aria-label="座位連結" hidden></section>
         </div>
         <p id="statusMsg" role="status"></p>
+        <dialog id="systemDialog" aria-labelledby="systemTitle">
+          <header>
+            <h2 id="systemTitle">紅樓盃 <span>2026</span> · 橋牌制度</h2>
+            <form method="dialog"><button autofocus>回牌桌</button></form>
+          </header>
+          <nav aria-label="制度功能">
+            <button type="button" data-view="lookup">制度速查</button>
+            <button type="button" data-view="compare">版本對照</button>
+            <button type="button" data-view="practice">手牌試算</button>
+            <button type="button" data-view="source">查原文</button>
+          </nav>
+          <div id="searchBar">
+            <input type="search" id="systemSearch" aria-label="搜尋制度" placeholder="試搜 2D-2NT 或弱二">
+            <select id="systemTopic" aria-label="制度分類"></select>
+          </div>
+          <div id="systemBody" tabindex="0" role="region" aria-label="制度內容"></div>
+        </dialog>
       </div>
       <div id="linkError" hidden>
         <p role="alert"></p>
