@@ -10,6 +10,8 @@
   const deck = suits.flatMap(suit => ranks.map(rank => suit + rank));
   const vulnerability = ['雙無身價', '南北有身價', '東西有身價', '雙有身價'];
   const byId = id => document.getElementById(id);
+  const practice = byId('practice');
+  const fullscreenBtn = byId('fullscreenBtn');
   const table = byId('table');
   const settings = byId('settingsPanel');
   const phone = window.matchMedia('(max-width: 680px)');
@@ -161,6 +163,49 @@
     settings.hidden = !open;
     byId('settingsBtn').setAttribute('aria-expanded', String(open));
   }
+
+  function setFullscreen(active) {
+    document.body.classList.toggle('table-fullscreen', active);
+    fullscreenBtn.textContent = active ? '退出全螢幕' : '全螢幕';
+    practice.scrollTop = 0;
+  }
+  document.addEventListener('fullscreenchange', () => {
+    setFullscreen(document.fullscreenElement === practice);
+  });
+  async function exitTableFullscreen() {
+    if (document.fullscreenElement !== practice) {
+      setFullscreen(false);
+      return;
+    }
+    try {
+      await document.exitFullscreen();
+    } catch {
+      // The browser can also exit fullscreen itself, e.g. on Escape.
+      setFullscreen(document.fullscreenElement === practice);
+    }
+  }
+  fullscreenBtn.addEventListener('click', async () => {
+    if (document.body.classList.contains('table-fullscreen')) {
+      await exitTableFullscreen();
+      return;
+    }
+    if (document.fullscreenEnabled && practice.requestFullscreen) {
+      try {
+        await practice.requestFullscreen();
+        return;
+      } catch {
+        // Embedded browsers may reject the request even when the API is present.
+      }
+    }
+    setFullscreen(true);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('table-fullscreen')) {
+      exitTableFullscreen();
+      fullscreenBtn.focus({ preventScroll: true });
+    }
+  });
+
   byId('settingsBtn').addEventListener('click', () => setSettingsOpen(settings.hidden));
   settings.addEventListener('change', event => {
     const input = event.target;
@@ -331,10 +376,7 @@
     if (!allOpen) seats.forEach(seat => revealed.add(seat));
     renderTable();
   });
-  phone.addEventListener('change', () => {
-    if (phone.matches && revealed.size > 1 && revealed.size < seats.length) revealed.clear();
-    renderTable();
-  });
+  phone.addEventListener('change', renderTable);
 
   async function copyText(text, success) {
     try {
@@ -403,7 +445,7 @@
       }
       revealed.add(deal.seat);
     }
-    byId('practice').hidden = false;
+    practice.hidden = false;
     syncSettings();
     renderTable();
   }

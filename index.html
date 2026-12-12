@@ -19,6 +19,7 @@
       <div id="practice" hidden>
         <div class="toolbar">
           <span id="modeSummary"></span>
+          <button type="button" id="fullscreenBtn" aria-controls="practice">全螢幕</button>
           <button type="button" id="settingsBtn" aria-controls="settingsPanel" aria-expanded="false">設定</button>
           <button type="button" class="primary" id="dealBtn">發牌</button>
         </div>
@@ -59,12 +60,14 @@
           </fieldset>
         </section>
         <section class="table" id="table" aria-label="練習牌桌"></section>
-        <div class="actions" id="actions" hidden>
-          <button type="button" id="revealAllBtn">全部翻開</button>
-          <button type="button" id="copyBtn">複製牌型</button>
-          <button type="button" id="exportBtn">匯出圖片</button>
+        <div class="table-tools">
+          <div class="actions" id="actions" hidden>
+            <button type="button" id="revealAllBtn">全部翻開</button>
+            <button type="button" id="copyBtn">複製牌型</button>
+            <button type="button" id="exportBtn">匯出圖片</button>
+          </div>
+          <section id="shareLinks" aria-label="座位連結" hidden></section>
         </div>
-        <section id="shareLinks" aria-label="座位連結" hidden></section>
         <p id="statusMsg" role="status"></p>
       </div>
       <div id="linkError" hidden>
