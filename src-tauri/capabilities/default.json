@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "讓牌桌寫入剪貼簿，並儲存檔案到使用者在系統對話框選取的位置。",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "clipboard-manager:allow-write-text",
+    "dialog:allow-save",
+    "fs:allow-write-file"
+  ]
+}

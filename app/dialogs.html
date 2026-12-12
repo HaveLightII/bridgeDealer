@@ -1,0 +1,24 @@
+  <dialog id="boardsDialog" class="viewer" aria-labelledby="boardsTitle">
+    <header>
+      <h2 id="boardsTitle">靜態牌庫</h2>
+      <button id="saveBoards" type="button">儲存 ZIP</button>
+      <form method="dialog"><button autofocus>回牌桌</button></form>
+    </header>
+    <p id="boardsStatus" role="status"></p>
+    <div id="boardPage" tabindex="0"></div>
+  </dialog>
+  <dialog id="pdfDialog" class="viewer" aria-labelledby="pdfTitle">
+    <header>
+      <h2 id="pdfTitle"></h2>
+      <button id="savePdf" type="button">儲存 PDF</button>
+      <form method="dialog"><button autofocus>回制度</button></form>
+    </header>
+    <nav aria-label="閱讀原文">
+      <button id="prevPage" type="button">上一頁</button>
+      <span id="pageNumber" aria-live="polite"></span>
+      <button id="nextPage" type="button">下一頁</button>
+      <button id="zoom" type="button" aria-pressed="false">放大</button>
+    </nav>
+    <p id="pdfStatus" role="status"></p>
+    <div id="pdfPage" tabindex="0"></div>
+  </dialog>

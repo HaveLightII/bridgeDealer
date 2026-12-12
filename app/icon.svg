@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="felt" x2=".35" y2="1">
+      <stop stop-color="#2d7159"/>
+      <stop offset="1" stop-color="#12372f"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".35" y2="1">
+      <stop stop-color="#fffef5"/>
+      <stop offset="1" stop-color="#f5e7c7"/>
+    </linearGradient>
+  </defs>
+  <rect x="58" y="58" width="908" height="908" rx="211" fill="url(#felt)"/>
+  <rect x="100" y="100" width="824" height="824" rx="173" fill="none" stroke="#cdb175" stroke-width="9"/>
+  <g transform="rotate(-17 450 535)">
+    <rect x="254" y="227" width="397" height="557" rx="48" fill="#102f28" opacity=".55"/>
+    <rect x="254" y="210" width="397" height="557" rx="48" fill="#edca7e"/>
+    <path fill="#9c392e" d="M356 376c-22-23-62-50-62-81 0-36 46-47 62-15 16-32 62-21 62 15 0 31-40 58-62 81Z"/>
+  </g>
+  <g transform="rotate(12 587 528)">
+    <rect x="376" y="255" width="423" height="568" rx="48" fill="#0d2e24" opacity=".45"/>
+    <rect x="376" y="232" width="423" height="568" rx="48" fill="url(#ivory)" stroke="#163b30" stroke-width="10"/>
+    <path fill="#153f34" d="M587 355c-37 62-140 122-140 193 0 73 83 100 126 47-3 41-21 61-55 83h138c-34-22-52-42-55-83 43 53 126 26 126-47 0-71-103-131-140-193Z"/>
+    <path fill="#153f34" d="m443 280 30 44-30 44-30-44zm290 386 30 44-30 44-30-44z"/>
+  </g>
+</svg>

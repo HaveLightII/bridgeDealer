@@ -99,7 +99,7 @@
     } else {
       Object.assign(data, { dealer: deal.dealer, boardNo: deal.boardNo });
     }
-    const url = new URL(location.href);
+    const url = new URL(window.bridgeApp?.shareBase ?? location.href);
     url.search = '';
     const payload = btoa(JSON.stringify(data)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
     url.hash = 'hand=' + payload + '.' + checksum(payload);
@@ -201,7 +201,7 @@
     setFullscreen(true);
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !byId('systemDialog').open && document.body.classList.contains('table-fullscreen')) {
+    if (event.key === 'Escape' && !document.querySelector('dialog[open]') && document.body.classList.contains('table-fullscreen')) {
       exitTableFullscreen();
       fullscreenBtn.focus({ preventScroll: true });
     }
@@ -394,7 +394,8 @@
 
   async function copyText(text, success) {
     try {
-      await navigator.clipboard.writeText(text);
+      if (window.bridgeApp) await window.bridgeApp.copy(text);
+      else await navigator.clipboard.writeText(text);
     } catch {
       const previous = document.activeElement;
       const field = element('textarea');
@@ -435,10 +436,17 @@
       const filename = 'bridge-board-' + (deal.boardNo || Date.now()) + '.png';
       const canvas = await window.html2canvas(table, { scale: 2, backgroundColor: null, logging: false,
         ignoreElements: node => node.classList.contains('cover-label') });
-      const link = element('a');
-      link.download = filename;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      if (window.bridgeApp) {
+        if (!await window.bridgeApp.saveImage(filename, canvas)) {
+          byId('statusMsg').textContent = '已取消匯出';
+          return;
+        }
+      } else {
+        const link = element('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      }
       byId('statusMsg').textContent = '已匯出圖片';
     } catch {
       byId('statusMsg').textContent = '匯出失敗，請再試一次。';

@@ -1,0 +1,7 @@
+{
+  "name": "bridge-dealer-app",
+  "private": true,
+  "dependencies": {
+    "pdfjs-dist": "5.6.205"
+  }
+}

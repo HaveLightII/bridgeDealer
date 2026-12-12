@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "android-back",
+  "description": "使用 Android 返回鍵關閉子畫面或離開牌桌。",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": ["core:app:allow-register-listener", "core:app:allow-exit"]
+}

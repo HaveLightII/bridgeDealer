@@ -66,7 +66,8 @@ test('exercise first-seat openings on the published four-player deals', t => {
   let total = 0, multiple = 0, passOnly = 0;
   for (const directory of ['random', 'duplicate']) {
     const root = __dirname + '/../boards/' + directory + '/';
-    for (const file of fs.readdirSync(root).filter(name => /^board-\d+\.html$/.test(name))) {
+    const index = fs.readFileSync(root + 'index.html', 'utf8');
+    for (const [, file] of index.matchAll(/href="(board-\d+\.html)"/g)) {
       const html = fs.readFileSync(root + file, 'utf8');
       const dealer = html.match(/發牌人：.(（.）)/)[1];
       const panel = html.split('<div class="hand">').find(part => part.startsWith('\n<h2>') && part.includes(dealer));

@@ -1,0 +1,25 @@
+# Local convention sources (including copies at the old location)
+/private/
+/制度*.xlsx
+/制度*.pdf
+~$*
+
+# Local tools and generated site
+/.venv/
+__pycache__/
+*.py[cod]
+/node_modules/
+/_site/
+/.wrangler/
+
+# Editor recovery files and macOS metadata
+*.sw[a-p]
+*~
+.DS_Store
+._*
+
+# Tauri frontend, build outputs and generated schemas
+/_app/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+/dist/

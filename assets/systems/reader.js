@@ -168,7 +168,8 @@ const showSystem = (() => {
   }
   function sources() {
     body.append(node('h3', '整理版'), node('p', '速查依整理版的開叫、答叫與再叫、競叫及防禦等工作表編排。版本對照保留確認表的三種說明。牌型依 ♠ ♥ ♦ ♣ 排列，M 為高花，m 為低花。'),
-      node('h3', '2026 紅樓盃制度卡'), node('p', '公開版省略隊員姓名。原文皆在新分頁開啟。', 'context'));
+      node('h3', '2026 紅樓盃制度卡'), node('p', '公開版省略隊員姓名。' +
+        (window.bridgeApp ? '點選章節可在 App 內閱讀原文。' : '原文皆在新分頁開啟。'), 'context'));
     const card = node('div', undefined, 'chapters');
     card.append(pdf('01　制度概略、競叫與防禦', 1, true), pdf('02　開叫、答叫與再叫', 2, true));
     const guide = node('div', undefined, 'chapters');
